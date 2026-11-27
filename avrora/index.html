@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Аврора — подборка направлений</title>
+<title>Аврора · Подборка недели</title>
+<meta name="description" content="Еженедельная подборка мест для отдыха — зима 2026. Рядом с Арменией, море/природа, город/культура.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
     --bg:#0b0d10; --bg2:#101318; --card:#14181e; --card2:#171c23;
     --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
     --text:#eef1f5; --muted:#9aa4b2; --muted2:#6f7986;
-    --gold:#d4af6a; --gold2:#c79a4c; --sea:#5ec6c2; --nature:#8bc47f; --city:#c89bd6; --near:#e0b572;
+    --gold:#d4af6a; --gold2:#c79a4c; --sea:#5ec6c2; --nature:#8bc47f; --city:#c89bd6; --near:#e0b572; --warn:#e4a05a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
@@ -30,7 +31,7 @@
   .kicker::before{content:"";width:28px;height:1px;background:var(--gold);opacity:.7}
   h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.01em}
   h1 .accent{color:var(--gold);font-style:italic}
-  .sub{color:var(--muted);font-size:clamp(15px,2.2vw,18px);margin-top:16px;max-width:640px;font-weight:300}
+  .sub{color:var(--muted);font-size:clamp(15px,2.2vw,18px);margin-top:16px;max-width:660px;font-weight:300}
   .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;color:var(--muted2);font-size:13px}
   .meta b{color:var(--text);font-weight:500}
   .legend{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
@@ -57,6 +58,8 @@
   .row .val .shot{color:var(--muted);font-style:italic}
   .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
   .fact{font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:7px;padding:4px 9px}
+  .flag{margin-top:2px;font-size:12.5px;color:#f0c08a;background:rgba(228,160,90,.08);border:1px solid rgba(228,160,90,.22);border-radius:9px;padding:8px 11px;display:flex;gap:7px;line-height:1.45}
+  .flag .w{flex:none}
   .btns{display:flex;gap:10px;margin-top:20px}
   .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:13px;font-weight:500;padding:11px 12px;border-radius:11px;transition:all .2s ease;cursor:pointer}
   .btn-map{background:var(--gold);color:#1a1205;font-weight:600}
@@ -75,11 +78,11 @@
 <div class="wrap">
   <header>
     <div class="kicker">Аврора · еженедельная подборка</div>
-    <h1>Куда ехать <span class="accent">этой осенью</span></h1>
-    <p class="sub">Шесть направлений под сезон — баланс настоящего отдыха и кадров «для контента». От ближнего круга вокруг Армении до тёплого моря и зимних городов.</p>
+    <h1>Куда ехать <span class="accent">этой зимой</span></h1>
+    <p class="sub">Шесть направлений под сезон — баланс настоящего отдыха и кадров «для контента». От ближнего круга вокруг Армении до тёплого моря и предновогодних городов. Набор полностью обновлён относительно прошлой недели.</p>
     <div class="meta">
-      <span>Выпуск: <b>пятница, 20 ноября 2026</b></span>
-      <span>Сезон: <b>поздняя осень</b></span>
+      <span>Выпуск: <b>пятница, 27 ноября 2026</b></span>
+      <span>Сезон: <b>ранняя зима · предновогодье</b></span>
       <span>Формат: <b>фотогеничность × реальный отдых</b></span>
     </div>
     <div class="legend">
@@ -91,7 +94,7 @@
   </header>
   <main class="grid" id="grid"></main>
   <div class="note">
-    <b>Проверено на 20.11.2026.</b> Погода, часы и сезонные детали сверены через веб-поиск. Цены и «лётность» шаров — ориентиры (сезонные диапазоны), не фиксированные котировки; у погоды поздней осени высокая переменчивость, финально сверяй ближе к датам. Многоточечные Apple Maps-маршруты нестабильны — на каждую точку дана отдельная ссылка на место; кнопка «Маршрут» строит путь (для ближних — от Еревана на авто).
+    <b>Проверено на 27.11.2026.</b> Погода, часы работы и сезонные детали сверены через веб-поиск. Температуры — сезонные средние, не прогноз на конкретный день; «лётность» шаров и статус горных дорог сильно зависят от погоды, финально сверяй ближе к датам. Многоточечные Apple Maps-маршруты нестабильны — на каждую точку дана отдельная ссылка на место; кнопка «Маршрут» строит путь (для ближних — от Еревана на авто).
   </div>
   <footer>
     <div class="sig">Аврора</div>
@@ -100,51 +103,64 @@
 </div>
 <script>
 const PLACES = [
-  {n:1, place:"Каппадокия", geo:"Гёреме, Турция", cat:"Природа · ландшафт", badge:"nature", edge:"var(--nature)",
-    why:"Низкий сезон: долины в золоте и охре, очень мало туристов, пещерные отели дешевле на 25–35%. Шары летают ~65–75% утр; после 20-го возможен первый снег — бонусный кадр «белой» Каппадокии.",
-    shot:"Панорама Гёреме на рассвете — десятки шаров над «дымоходами фей».", shotAdd:"Кадр: силуэты шаров в розовом небе, пещерные крыши на переднем плане.",
-    light:"Рассвет ~06:45. Утром −2…+4 °C, днём 10–14 °C. Золотой час — сразу после восхода.",
-    facts:["Ереван → Кайсери/Невшехир (через Стамбул)","Шар ~€50–80","Пещерный отель от €40–60/ночь","Тепло оденься"],
-    mapQ:"Göreme Panorama", ll:"38.6431,34.8289", routeType:"far"},
-  {n:2, place:"Тбилиси", geo:"Грузия", cat:"Город · культура", badge:"city", edge:"var(--city)",
-    why:"Ближайший «большой город» — можно доехать на машине. Осенний Старый город, серные бани, винная культура и джаз-сезон. Мягко и фотогенично без летней толпы.",
-    shot:"Крепость Нарикала и крыши Абанотубани сверху + канатка над Старым городом.", shotAdd:"Кадр: тёплые огни узких улиц в синий час, балконы и купола бань.",
-    light:"Днём ~12 °C, ночью около +4 °C. Закат ~17:35. Лучший свет — синий час над Старым городом.",
-    facts:["Ереван → Тбилиси ~4,5–5 ч на авто","Или ~1 ч перелёт","Пасмурно/дождь местами — бери слои","Бюджетно"],
-    mapQ:"Tbilisi Old Town Narikala", ll:"41.6880,44.8090", routeType:"near", saddr:"Yerevan"},
-  {n:3, place:"Дахаб", geo:"Красное море, Египет", cat:"Море", badge:"sea", edge:"var(--sea)",
-    why:"Сейчас — окно тёплого моря: воздух ~27 °C, вода 25–26 °C, почти без дождей, ~9 ч солнца. Снорклинг и дайвинг в топ-форме, расслабленный бедуинский вайб вместо курортной суеты.",
-    shot:"Blue Hole и рифовая кромка с бирюзой + лагуна на закате с виндсёрферами.", shotAdd:"Кадр: прозрачная бирюза сверху у рифа; вечером — силуэты на штиле лагуны.",
-    light:"Воздух до 27 °C, вода 25–26 °C. Солнце ~9 ч/день. UV умеренный — утро/вечер мягче для съёмки.",
-    facts:["Ереван → Шарм-эль-Шейх (стыковка)","Далее ~1 ч трансфер в Дахаб","Море тёплое до ноября","Снорклинг/дайвинг"],
-    mapQ:"Dahab Blue Hole", ll:"28.5721,34.5370", routeType:"far"},
-  {n:4, place:"Дубай", geo:"ОАЭ", cat:"Город · зимнее солнце", badge:"city", edge:"var(--city)",
-    why:"Старт идеального сезона: 20–30 °C днём, ясное небо, город выходит на улицу. Конец ноября — «sweet spot»: почти идеальная погода и меньше толпы, чем в декабрьский пик. Открыты Global Village и Miracle Garden.",
-    shot:"Бурдж-Халифа и Downtown на закате + ковры цветов Miracle Garden.", shotAdd:"Кадр: башня в золоте заката над фонтаном; в саду — арки и геометрия клумб.",
-    light:"Днём 20–31 °C, ночью ~18 °C. Закат ~17:30. Лучшее — закат у Бурдж-Халифы и синий час.",
-    facts:["Ереван → Дубай (прямые есть)","Ноябрь — плечо сезона, дешевле декабря","Турсбор €2–5,5/ночь","Пляж + город"],
-    mapQ:"Burj Khalifa Dubai", ll:"25.1972,55.2744", routeType:"far"},
-  {n:5, place:"Дилижан", geo:"Тавуш, Армения", cat:"Рядом · природа", badge:"near", edge:"var(--near)",
-    why:"Дом под рукой: «армянская Швейцария» в осенних красках. Деревянная улица Шарамбеяна как открытый музей и изумрудное озеро Парз в лесу. Первая половина ноября — ещё ясно и золото листвы.",
-    shot:"Улица Шарамбеяна (резьба по дереву) + озеро Парз с отражением леса.", shotAdd:"Кадр: охра и багрянец леса в зеркале Парз; на улице — тёплое дерево и вывески «под старину».",
-    light:"Днём 9–10 °C, ночью около −1 °C. Раннее утро на Парз — тихо и чистый свет для отражений.",
-    facts:["Ереван → Дилижан ~1,5 ч на авто","Парз: ~9–15 км от города","Рядом Агарцин, Гошаванк","Короткие треки"],
-    mapQ:"Sharambeyan Street Dilijan", ll:"40.7397,44.8631", routeType:"near", saddr:"Yerevan"},
-  {n:6, place:"Вена", geo:"Австрия", cat:"Город · культура", badge:"city", edge:"var(--city)",
-    why:"Тайминг в точку: с 20 ноября рождественские рынки Вены выходят на полный ход (Ратушная площадь, Шёнбрунн, Бельведере). Имперская архитектура + гирлянды и глинтвейн — самый «открыточный» город сезона.",
-    shot:"Рынок на Ратушплац в синий час + рынок у дворца Бельведере.", shotAdd:"Кадр: арки огней и шпили Ратуши на тёмно-синем небе; у Бельведере — барокко за ярмаркой.",
-    light:"Около 0…+6 °C, вечера холодные. Снимай поздним днём / синим часом, когда зажигают иллюминацию.",
-    facts:["Ереван → Вена (стыковка)","Рынки работают до 23–26 дек","Будни вечером — меньше толпы","Тёплая обувь"],
-    mapQ:"Rathausplatz Vienna Christmas Market", ll:"48.2108,16.3576", routeType:"far"}
+  {n:1, place:"Казбеги · Гергети", geo:"Степанцминда, Грузия", cat:"Рядом · природа", badge:"near", edge:"var(--near)",
+    why:"Первый снег лёг на Казбек — драматичный контраст и низкий сезон без летних толп. Днём около +1 °C, ночью до −8 °C, возможен снег. Самое кинематографичное окно в регионе прямо под боком.",
+    shot:"Церковь Св. Троицы Гергети на фоне снежной пирамиды Казбека.", shotAdd:"Кадр: силуэт церкви на гребне, за ней вершина — классика с обложки Lonely Planet. Ловить на рассвете (alpenglow).",
+    light:"Днём ~+1 °C, ночью до −8 °C. Рассвет — вершина чаще открыта от облаков; лучший свет первые 30 минут после восхода.",
+    facts:["Ереван → Тбилиси ~1 ч лёт / ~6 ч авто","Далее Военно-Грузинская дорога ~3–4 ч","Подъём к церкви: 4×4 или хайк ~1,5 ч","Гостевые дома — бюджетно"],
+    flag:"Крестовый перевал может закрываться в сильный снегопад — сверяй статус дороги перед выездом.",
+    mapQ:"Gergeti Trinity Church", ll:"42.6624,44.6205", routeType:"near", saddr:"Yerevan", daddrQ:"Stepantsminda"},
+
+  {n:2, place:"Батуми", geo:"Аджария, Грузия", cat:"Рядом · море + город", badge:"sea", edge:"var(--sea)",
+    why:"Ближний Чёрноморский город в предновогоднем убранстве: набережная, «поющие фонтаны», футуристическая архитектура и Новогодний городок у моря. Межсезонье — пусто и атмосферно, море рядом, но купаться уже не сезон.",
+    shot:"Приморский бульвар с Башней Алфавита и движущейся статуей «Али и Нино» на закате.", shotAdd:"Кадр: неоновые башни и колесо обозрения в синий час; пьяцца с венецианскими арками в огнях.",
+    light:"Днём ~+11…13 °C, море ~+13 °C. Закат ~17:40. Синий час на бульваре — лучший свет для огней и архитектуры.",
+    facts:["Ереван → Батуми ~1 ч лёт / авто через Грузию","Набережная + Пьяцца","Недорого зимой","Новогодний городок у моря"],
+    flag:"Спорно: Батуми — самое дождливое место Грузии зимой. Планируй съёмку в просветы и бери непромокаемое.",
+    mapQ:"Batumi Piazza", ll:"41.6516,41.6362", routeType:"near", saddr:"Yerevan", daddrQ:"Batumi"},
+
+  {n:3, place:"Каппадокия · Гёреме", geo:"Турция", cat:"Контент · ландшафт", badge:"nature", edge:"var(--nature)",
+    why:"Снежный сезон: заснеженные «дымоходы фей» и шары на рассвете — самый фотогеничный кадр года. Декабрь ~+5 °C днём, до −2…−5 °C на рассвете; зимой цены на шары и пещерные отели заметно ниже.",
+    shot:"Панорама Гёреме / Red Valley на рассвете — десятки шаров над скалами.", shotAdd:"Кадр: шары в золотом свете, в идеале со снегом — с террасы cave-отеля или смотровой Sunset Point.",
+    light:"Рассвет — шары взлетают на восходе. Утром −2…−5 °C, днём ~+5 °C. Закладывай 3–4 ночи, чтобы поймать лётное утро.",
+    facts:["Ереван → Кайсери (ASR)/Невшехир (NAV) через Стамбул","~1 ч трансфер до Гёреме","Шар ~€100+","Cave-отель — фотогенично"],
+    flag:"Спорно: полёт на шаре НЕ гарантирован — зимой отмены из-за ветра и видимости обычны (летают ~2 дня из 3). Бери запас по дням.",
+    mapQ:"Goreme", ll:"38.6431,34.8289", routeType:"far", saddr:"Kayseri Airport", daddrQ:"Goreme"},
+
+  {n:4, place:"Абу-Даби", geo:"ОАЭ", cat:"Тепло · город + море", badge:"city", edge:"var(--city)",
+    why:"Идеальный «зимний» климат без толп Дубая: днём ~+26 °C, море ~+25 °C, ясно и сухо. Белоснежная мечеть мирового уровня, современная архитектура и пляж в одном коротком перелёте.",
+    shot:"Мечеть шейха Зайда — белый мрамор и отражающие бассейны.", shotAdd:"Кадр: симметрия арок и куполов в золотой/синий час, зеркало воды во дворе. Для современности — «дождь света» под куполом Лувра Абу-Даби.",
+    light:"Днём ~+26 °C, ночью ~+18 °C. Закат ~17:40. Мечеть — золотой час и синий час (включают подсветку); днём мрамор слепяще-яркий.",
+    facts:["Ереван → Абу-Даби (стыковка/прямые есть)","Мечеть — бесплатно, дресс-код","Лувр Абу-Даби, Qasr Al Watan","Пляж + город"],
+    flag:"В мечети строгий дресс-код: закрытые плечи, колени, волосы у женщин — платок дают на входе.",
+    mapQ:"Sheikh Zayed Grand Mosque", ll:"24.4128,54.4750", routeType:"far", saddr:"Abu Dhabi International Airport", daddrQ:"Sheikh Zayed Grand Mosque"},
+
+  {n:5, place:"Хургада", geo:"Красное море, Египет", cat:"Море · природа", badge:"sea", edge:"var(--sea)",
+    why:"Тёплый зимний побег с настоящим купанием: днём ~+23 °C, вода ~+23–25 °C, кристальная видимость для дайвинга и снорклинга, дождей почти нет. Один из самых бюджетных вариантов тёплого моря.",
+    shot:"Лагуны острова Гифтун / Orange Bay — бирюза с высоты.", shotAdd:"Кадр: вид сверху на лагуну с лодкой и белым песком; подводные кадры рифа. Марина Хургады вечером — огни и яхты.",
+    light:"Днём ~+23 °C, вода ~+23–25 °C, ~8 ч солнца. Полдень — максимальный цвет воды сверху; утро — штиль для снорклинга.",
+    facts:["Ереван → Хургада (стыковка)","«Всё включено» — бюджетно","Остров Гифтун, риф","Снорклинг/дайвинг весь сезон"],
+    flag:"",
+    mapQ:"Hurghada Marina", ll:"27.2285,33.8440", routeType:"far", saddr:"Hurghada International Airport", daddrQ:"Hurghada Marina"},
+
+  {n:6, place:"Будапешт", geo:"Венгрия", cat:"Город · культура", badge:"city", edge:"var(--city)",
+    why:"Один из самых «открыточных» рождественских городов Европы, и ярмарки уже работают. Базилика Св. Иштвана и Вёрёшмарти тер — рынки с 13 ноября (до 31 дек / 1 янв). Дунай, мосты и имперская архитектура в гирляндах.",
+    shot:"Световое шоу на фасаде Базилики Св. Иштвана над рождественским рынком.", shotAdd:"Кадр: подсвеченный фасад и ряды шале на синем часе; Рыбацкий бастион и цепной мост Сечени — отдельные открыточные кадры.",
+    light:"Днём ~0…+6 °C, вечера холодные. Снимай поздним днём / синим часом, когда включают иллюминацию и проекцию на Базилике.",
+    facts:["Ереван → Будапешт (стыковка)","Рынки: Базилика и Вёрёшмарти тер","Открыты с 13 ноя","Будни вечером — меньше толпы"],
+    flag:"",
+    mapQ:"St Stephen's Basilica Budapest", ll:"47.5008,19.0537", routeType:"far", saddr:"Budapest Airport", daddrQ:"St Stephen's Basilica Budapest"}
 ];
-function mapsPlace(p){ return "https://maps.apple.com/?ll="+p.ll+"&q="+encodeURIComponent(p.mapQ).replace(/%20/g,"+"); }
+function plus(s){ return encodeURIComponent(s).replace(/%20/g,"+"); }
+function mapsPlace(p){ return "https://maps.apple.com/?ll="+p.ll+"&q="+plus(p.mapQ); }
 function mapsRoute(p){
-  const q = encodeURIComponent(p.mapQ).replace(/%20/g,"+");
-  if(p.routeType==="near" && p.saddr){ return "https://maps.apple.com/?saddr="+encodeURIComponent(p.saddr).replace(/%20/g,"+")+"&daddr="+q+"&dirflg=d"; }
-  return "https://maps.apple.com/?daddr="+q+"&dirflg=d";
+  const d = plus(p.daddrQ || p.mapQ);
+  if(p.routeType==="near" && p.saddr){ return "https://maps.apple.com/?saddr="+plus(p.saddr)+"&daddr="+d+"&dirflg=d"; }
+  return "https://maps.apple.com/?saddr="+plus(p.saddr||"")+"&daddr="+d+"&dirflg=d";
 }
 const pinSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
 const routeSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 17V9a4 4 0 0 1 4-4h4"/><path d="m14 7-2-2 2-2"/><path d="M18 7v8a4 4 0 0 1-4 4h-4"/><path d="m10 17 2 2-2 2"/></svg>';
+const warnSvg='⚠︎';
 const grid=document.getElementById('grid');
 grid.innerHTML = PLACES.map(p=>`
   <article class="card" style="--edge:${p.edge}">
@@ -156,6 +172,7 @@ grid.innerHTML = PLACES.map(p=>`
       <div class="row"><div class="lbl">Топ фото-спот</div><div class="val">${p.shot} <span class="shot">${p.shotAdd}</span></div></div>
       <div class="row"><div class="lbl">Сезон · свет</div><div class="val">${p.light}</div></div>
       <div class="row"><div class="lbl">Логистика · бюджет</div><div class="facts">${p.facts.map(f=>`<span class="fact">${f}</span>`).join('')}</div></div>
+      ${p.flag ? `<div class="flag"><span class="w">${warnSvg}</span><span>${p.flag}</span></div>` : ``}
     </div>
     <div class="btns">
       <a class="btn btn-map" href="${mapsPlace(p)}" target="_blank" rel="noopener">${pinSvg} Apple Maps</a>
