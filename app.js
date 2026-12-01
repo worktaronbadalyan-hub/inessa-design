@@ -99,7 +99,7 @@
     var nd = !isOpen(l) ? (l.stage === 'won' && l.paidAt ? '<span class="chip lime">վճ. ' + d(l.paidAt) + '</span>' : '')
       : overdue(l) ? '<span class="chip red">⚠ ' + d(l.nextDate) + '</span>' : dueToday(l) ? '<span class="chip amber">այսօր</span>' : l.nextDate ? '<span class="chip">→ ' + d(l.nextDate) + '</span>' : '';
     return '<div class="card" draggable="true" data-id="' + l.id + '"><b>' + esc(l.name || l.phone || 'Անանուն') + '</b>'
-      + '<div class="meta">' + pr + nd + (l.value ? '<span class="chip mono">' + shortMoney(l.value) + '</span>' : '') + '</div>'
+      + '<div class="meta">' + pr + nd + (l.stage === 'new' && l.draft ? '<span class="chip lime">✍️ նամակը պատրաստ է</span>' : '') + (l.value ? '<span class="chip mono">' + shortMoney(l.value) + '</span>' : '') + '</div>'
       + (l.nextAction && isOpen(l) ? '<div class="task">→ ' + esc(l.nextAction) + '</div>' : l.task ? '<div class="task">' + esc(l.task) + '</div>' : '')
       + '<div class="foot"><span>' + esc(l.phone || '') + '</span><span>' + ago(l.createdAt) + '</span></div></div>';
   }
@@ -221,6 +221,7 @@
       + (isNew ? '' : '<div class="stages">' + STAGES.map(function (s) { return '<button class="stg' + (l.stage === s.id ? ' on' + (s.id === 'lost' ? ' lost' : '') : '') + '" data-st="' + s.id + '">' + s.hy + '</button>'; }).join('') + '</div>'
         + '<div class="qa">' + (wa.length >= 8 ? '<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp</a><a class="btn sm" href="tel:+' + wa + '">Զանգել</a>' : '')
         + (l.email ? '<a class="btn sm" href="mailto:' + esc(l.email) + '">Էլ. փոստ</a>' : '') + '<button class="btn sm" data-q="1">+1 օր</button><button class="btn sm" data-q="3">+3 օր</button><button class="btn sm" data-q="7">+1 շաբաթ</button></div>')
+      + (isNew ? '' : aiHtml(l))
       + '<div class="sec">Հաջորդ քայլ</div><div class="fg"><label class="f">Ինչ անել<input class="inp" name="nextAction" value="' + esc(l.nextAction) + '" placeholder="օր.՝ զանգ, առաջարկ ուղարկել"></label>'
       + '<label class="f">Երբ<input class="inp" type="date" name="nextDate" value="' + esc(l.nextDate || '') + '"></label></div>'
       + '<div class="sec">Կոնտակտ</div><div class="fg"><label class="f">Անուն ազգանուն<input class="inp" name="name" value="' + esc(l.name) + '"></label>'
@@ -252,6 +253,7 @@
       p.then(function (j) { upsert(j.lead); toast('Պահպանված է'); render(); openDrawer(j.lead, true); }).catch(function (e) { b.disabled = false; toast(e.message); });
     };
     if (isNew) return;
+    bindAi(dr, l);
     dr.querySelectorAll('.stg').forEach(function (b) { b.onclick = function () { moveStage(l.id, b.dataset.st); }; });
     dr.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { dr.querySelector('[name=nextDate]').value = addDays(Number(b.dataset.q)); dr.querySelector('#save').click(); }; });
     dr.querySelector('#del').onclick = function () {
@@ -266,6 +268,104 @@
       if (!confirm('Ջնջե՞լ նշումը։')) return;
       api('PATCH', '/api/leads?id=' + l.id, { delNote: b.dataset.n }).then(function (j) { upsert(j.lead); openDrawer(j.lead, true); }).catch(function (e) { toast(e.message); });
     }; });
+  }
+
+  /* ---------- sales agent ---------- */
+  var pending = [];   // screenshots waiting to be sent (data URLs)
+  function aiHtml(l) {
+    var chat = l.chat || [];
+    var h = '<div class="ai"><div class="ai-h"><span class="ai-dot"></span>AI օգնական<span class="muted" style="font-weight:400;margin-left:auto;font-size:12px">պատրաստում է նամակները, ուղարկում եք Դուք</span></div>';
+    if (!chat.length) h += '<div class="ai-empty"><button class="btn pri" id="ai_first">✍️ Պատրաստել առաջին նամակը</button></div>';
+    h += '<div class="ai-feed">' + chat.map(function (m) {
+      if (m.kind === 'in') return '<div class="msg in"><span class="who">Հաճախորդ · ' + dt(m.at) + (m.shots ? ' · 📷 ' + m.shots : '') + '</span>' + esc(m.text) + '<button class="x" data-del="' + m.id + '" title="Ջնջել">✕</button></div>';
+      if (m.kind === 'out') return '<div class="msg out"><span class="who">Դուք · ' + dt(m.at) + '</span>' + esc(m.text) + '<button class="x" data-del="' + m.id + '" title="Ջնջել">✕</button></div>';
+      if (m.kind === 'ask') return '<div class="msg ask"><span class="who">Հարց ագենտին · ' + dt(m.at) + (m.shots ? ' · 📷 ' + m.shots : '') + '</span>' + esc(m.text) + '</div>';
+      var x = m.s || {};
+      var chips = (x.stage && ST[x.stage] ? '<span class="chip" style="color:' + ST[x.stage].c + '">' + ST[x.stage].hy + '</span>' : '')
+        + (x.nextAction ? '<span class="chip">→ ' + esc(x.nextAction) + ' · ' + d(addDays(x.nextDays || 0)) + '</span>' : '')
+        + (x.product ? '<span class="chip lime">' + esc(SHORT[x.product] || x.product) + '</span>' : '');
+      return '<div class="sug" data-id="' + m.id + '"><span class="who">✍️ Ագենտ · ' + dt(m.at) + (m.mode === 'first' ? ' · առաջին նամակ' : '') + '<button class="x" data-del="' + m.id + '" title="Ջնջել">✕</button></span>'
+        + (x.reply ? '<textarea class="inp rep" rows="' + Math.min(14, Math.max(3, x.reply.split('\n').length + 1)) + '">' + esc(x.reply) + '</textarea>'
+          + '<div class="qa"><button class="btn sm pri" data-copy>Պատճենել</button><button class="btn sm" data-sent>✓ Ուղարկեցի</button>'
+          + (l.phone && digits(l.phone).length >= 8 ? '<a class="btn sm" data-wa target="_blank" rel="noopener" href="#">Բացել WhatsApp-ով</a>' : '') + '</div>' : '')
+        + (x.analysis ? '<div class="why">' + esc(x.analysis) + '</div>' : '')
+        + (chips ? '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">' + chips + '<button class="btn sm ghost" data-apply>Կիրառել քայլը</button></div>' : '')
+        + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="ai-busy" id="ai_busy" hidden><span class="spin"></span>Ագենտը մտածում է…</div>';
+    h += '<div class="ai-c"><textarea class="inp" id="ai_t" rows="3" placeholder="Տեղադրեք հաճախորդի պատասխանը (կամ Cmd+V՝ սքրինշոթ), կամ գրեք հարց ագենտին…"></textarea>'
+      + '<div class="shots" id="ai_shots"></div>'
+      + '<div class="qa"><button class="btn sm pri" id="ai_in">Հաճախորդը գրեց → պատասխան</button><button class="btn sm" id="ai_ask">Հարց ագենտին</button>'
+      + '<button class="btn sm" id="ai_out">Ես ուղարկեցի</button><label class="btn sm ghost" style="cursor:pointer">📎 Սքրինշոթ<input type="file" id="ai_file" accept="image/*" multiple hidden></label>'
+      + (chat.length ? '<button class="btn sm ghost" id="ai_regen" title="Նոր տարբերակ">↻ Այլ տարբերակ</button>' : '') + '</div></div></div>';
+    return h;
+  }
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.85));
+        };
+        img.onerror = no; img.src = r.result;
+      };
+      r.onerror = no; r.readAsDataURL(file);
+    });
+  }
+  function bindAi(dr, l) {
+    var box = dr.querySelector('.ai'); if (!box) return;
+    var ta = dr.querySelector('#ai_t'), shots = dr.querySelector('#ai_shots');
+    function drawShots() {
+      shots.innerHTML = pending.map(function (u, i) { return '<span class="shot"><img src="' + u + '" alt=""><button data-rm="' + i + '">✕</button></span>'; }).join('');
+      shots.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { pending.splice(Number(b.dataset.rm), 1); drawShots(); }; });
+    }
+    drawShots();
+    function addFiles(files) {
+      Array.prototype.slice.call(files || []).filter(function (f) { return /^image\//.test(f.type); }).slice(0, Math.max(0, 4 - pending.length))
+        .forEach(function (f) { shrink(f).then(function (u) { pending.push(u); drawShots(); }); });
+    }
+    dr.querySelector('#ai_file').onchange = function () { addFiles(this.files); this.value = ''; };
+    ta.addEventListener('paste', function (e) { var fs = (e.clipboardData && e.clipboardData.files) || []; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+    function run(body) {
+      var busy = dr.querySelector('#ai_busy'); busy.hidden = false;
+      box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+      return api('POST', '/api/agent?id=' + l.id, body).then(function (j) {
+        pending = []; upsert(j.lead); renderView(); openDrawer(j.lead, true);
+        var f = document.querySelector('.ai-feed'); if (f && f.lastElementChild) f.lastElementChild.scrollIntoView({ block: 'nearest' });
+      }).catch(function (e) { busy.hidden = true; box.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); toast(e.message); });
+    }
+    var first = dr.querySelector('#ai_first'); if (first) first.onclick = function () { run({ action: 'first' }); };
+    var regen = dr.querySelector('#ai_regen'); if (regen) regen.onclick = function () { run({ action: 'regen' }); };
+    dr.querySelector('#ai_in').onclick = function () { if (!ta.value.trim() && !pending.length) { toast('Տեղադրեք հաճախորդի նամակը կամ սքրինշոթը'); return; } run({ action: 'in', text: ta.value, images: pending }); };
+    dr.querySelector('#ai_ask').onclick = function () { if (!ta.value.trim() && !pending.length) { toast('Գրեք հարցը'); return; } run({ action: 'ask', text: ta.value, images: pending }); };
+    dr.querySelector('#ai_out').onclick = function () { if (!ta.value.trim()) { toast('Տեղադրեք Ձեր ուղարկած նամակը'); return; } run({ action: 'out', text: ta.value }); };
+    box.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (confirm('Ջնջե՞լ այս գրառումը։')) run({ action: 'del', entry: b.dataset.del }); }; });
+    box.querySelectorAll('.sug').forEach(function (card) {
+      var m = (l.chat || []).filter(function (x) { return x.id === card.dataset.id; })[0]; if (!m) return;
+      var rep = card.querySelector('.rep');
+      var cp = card.querySelector('[data-copy]');
+      if (cp) cp.onclick = function () {
+        var done = function () { cp.textContent = 'Պատճենված ✓'; setTimeout(function () { cp.textContent = 'Պատճենել'; }, 1600); };
+        var fb = function () { rep.select(); document.execCommand('copy'); done(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(rep.value).then(done, fb); else fb();
+      };
+      var wa = card.querySelector('[data-wa]');
+      if (wa) wa.onclick = function () { wa.href = 'https://wa.me/' + digits(l.phone) + '?text=' + encodeURIComponent(rep.value); };
+      var sent = card.querySelector('[data-sent]');
+      if (sent) sent.onclick = function () { run({ action: 'out', text: rep.value }); };
+      var ap = card.querySelector('[data-apply]');
+      if (ap) ap.onclick = function () {
+        var x = m.s || {}, patch = {};
+        if (x.stage && x.stage !== l.stage) patch.stage = x.stage;
+        if (x.nextAction) { patch.nextAction = x.nextAction; patch.nextDate = addDays(x.nextDays || 0); }
+        if (x.product && x.product !== l.product && PR[x.product]) { patch.product = x.product; if (!l.value || (PR[l.product] && l.value === PR[l.product].p)) patch.value = PR[x.product].p; }
+        if (patch.stage === 'lost') { var why = prompt('Մերժման պատճառը', l.lostReason || ''); if (why === null) return; patch.lostReason = why; }
+        api('PATCH', '/api/leads?id=' + l.id, patch).then(function (j) { upsert(j.lead); renderView(); openDrawer(j.lead, true); toast('Կիրառված է'); }).catch(function (e) { toast(e.message); });
+      };
+    });
   }
 
   /* ---------- start ---------- */

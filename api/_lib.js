@@ -115,7 +115,7 @@ function blank(by) {
   const now = iso();
   return { id: newId(), createdAt: now, updatedAt: now, name: '', phone: '', email: '', company: '', format: 'unsure', teamSize: '', task: '',
     channel: 'manual', source: 'manual', lang: 'hy', stage: 'new', product: '', value: 0, nextAction: 'Կապ հաստատել', nextDate: today(),
-    lostReason: '', paidAt: '', notes: [], history: [{ at: now, text: 'Ստեղծվել է' + (by ? ' (' + by + ')' : '') }], utm: {} };
+    lostReason: '', paidAt: '', draft: '', chat: [], notes: [], history: [{ at: now, text: 'Ստեղծվել է' + (by ? ' (' + by + ')' : '') }], utm: {} };
 }
 
 module.exports = { env, send, readBody, iso, today, newId, digits, clip, readLead, writeLead, listLeads, deleteLead,

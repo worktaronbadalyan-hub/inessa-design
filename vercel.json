@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/*.js": { "maxDuration": 30 } },
+  "functions": { "api/agent.js": { "maxDuration": 60 }, "api/lead.js": { "maxDuration": 40 }, "api/leads.js": { "maxDuration": 30 }, "api/remind.js": { "maxDuration": 30 }, "api/login.js": { "maxDuration": 10 } },
   "crons": [ { "path": "/api/remind", "schedule": "0 5 * * *" } ],
   "headers": [
     { "source": "/(.*)", "headers": [

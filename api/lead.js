@@ -3,6 +3,7 @@
    honeypot field "website", size limits, per-IP rate limit, and a repeat request from the
    same phone within 30 days is added to the existing open lead instead of a new card. */
 const L = require('./_lib');
+const { suggest } = require('./_agent');
 const hits = new Map();
 const ALLOWED = ['https://worktaronbadalyan-hub.github.io'];
 
@@ -47,10 +48,17 @@ module.exports = async (req, res) => {
     const lead = L.normalize({ name, phone, email, format: b.format, teamSize: b.teamSize, task: b.task }, L.blank('կայք'));
     lead.channel = channel; lead.source = source; lead.utm = utm; lead.lang = ['hy', 'ru', 'en'].includes(b.lang) ? b.lang : 'hy';
     lead.history = [{ at: now, text: 'Հայտ կայքից · ' + ({ wa: 'WhatsApp', tg: 'Telegram', mail: 'Էլ. փոստ' }[channel] || 'կայք') }];
+    // the agent drafts the first message right away (kept on the lead for Taron to copy)
+    try {
+      const s = await Promise.race([suggest(req, lead, 'first'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 22000))]);
+      lead.chat = [{ id: L.newId(), at: L.iso(), kind: 'agent', mode: 'first', s }];
+      lead.draft = s.reply;
+    } catch (e) { console.error('[lead draft]', e.message); }
     await L.writeLead(lead);
     const fmt = { solo: 'Անհատական 1:1', team: 'Թիմային', unsure: 'Դեռ չգիտի' }[lead.format];
     await L.telegram('🆕 <b>Նոր հայտ AI թրեյնինգի</b>\n' + L.esc(lead.name) + ' · ' + L.esc(lead.phone) + '\nՁևաչափ՝ ' + fmt
-      + (lead.teamSize ? ' (' + L.esc(lead.teamSize) + ')' : '') + '\n' + L.esc(L.clip(lead.task, 500)));
+      + (lead.teamSize ? ' (' + L.esc(lead.teamSize) + ')' : '') + '\n' + L.esc(L.clip(lead.task, 500))
+      + (lead.draft ? '\n\n✍️ <b>Առաջին նամակը պատրաստ է</b> (CRM-ում՝ «Պատճենել»)։\n\n' + L.esc(lead.draft) : ''));
     return L.send(res, 200, { ok: true, id: lead.id }, cors);
   } catch (e) {
     console.error('[lead]', e);
