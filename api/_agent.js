@@ -85,7 +85,24 @@ function fixJson(t) {
   return out;
 }
 
+/* Direct Anthropic API (when ANTHROPIC_API_KEY is set) — the content parts are converted from the gateway format */
+async function callAnthropic(messages) {
+  const conv = messages.map((m) => ({ role: m.role, content: (Array.isArray(m.content) ? m.content : [{ type: 'text', text: m.content }]).map((p) => {
+    if (p.type !== 'image_url') return { type: 'text', text: p.text };
+    const mm = p.image_url.url.match(/^data:(image\/[a-z]+);base64,(.*)$/);
+    return { type: 'image', source: { type: 'base64', media_type: mm[1] === 'image/jpg' ? 'image/jpeg' : mm[1], data: mm[2] } };
+  }) }));
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY.trim(), 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 1500, temperature: 0.4, system: SYSTEM, messages: conv }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Claude: ' + ((j.error && j.error.message) || r.status));
+  return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+}
+
 async function callModel(req, messages) {
+  if (process.env.ANTHROPIC_API_KEY) return parseOut(await callAnthropic(messages));
   const token = (req && req.headers && req.headers['x-vercel-oidc-token']) || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
   if (!token) throw new Error('AI Gateway token missing');
   const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
@@ -94,7 +111,10 @@ async function callModel(req, messages) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('AI: ' + ((j.error && (j.error.message || j.error)) || r.status));
-  const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  return parseOut((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '');
+}
+
+function parseOut(text) {
   const m = String(text).match(/\{[\s\S]*\}/);
   let out;
   try { out = JSON.parse(m ? m[0] : text); }
