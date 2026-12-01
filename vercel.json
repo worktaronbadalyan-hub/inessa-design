@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": { "api/*.js": { "maxDuration": 30 } },
+  "crons": [ { "path": "/api/remind", "schedule": "0 5 * * *" } ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+      { "key": "Cache-Control", "value": "no-cache" } ] }
+  ]
+}

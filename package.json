@@ -1,0 +1,7 @@
+{
+  "name": "training-crm",
+  "private": true,
+  "description": "AI Training leads CRM — static app + Vercel functions + private Vercel Blob",
+  "engines": { "node": "22.x" },
+  "dependencies": { "@vercel/blob": "2.9.0" }
+}
