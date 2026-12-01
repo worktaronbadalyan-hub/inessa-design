@@ -673,7 +673,7 @@ footer a{color:var(--fg)}
           </label>
           <label class="fl" id="sizeWrap" hidden><span data-i="l_size">Ընկերություն և թիմի չափ</span><input id="b_size" type="text" data-ph="ph_size"></label>
         </div>
-        <label class="fl"><span data-i="l_task">Ո՞ր խնդիրն եք ուզում արագ լուծել AI-ով</span><textarea id="b_task" data-ph="ph_task"></textarea></label>
+        <input id="b_web" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label class="fl"><span data-i="l_task">Ո՞ր խնդիրն եք ուզում արագ լուծել AI-ով</span><textarea id="b_task" data-ph="ph_task"></textarea></label>
         <div class="sendrow">
           <button class="btn" type="submit" data-via="wa">WhatsApp ↗</button>
           <button class="btn" type="submit" data-via="tg">Telegram ↗</button>
@@ -977,6 +977,9 @@ form.addEventListener('submit',function(e){
   var fmtTxt=fmtSel.options[fmtSel.selectedIndex].textContent;
   var msg=t('m_title')+'\n'+t('m_name')+': '+v('b_name')+'\n'+t('m_contact')+': '+v('b_contact')+'\n'+t('m_format')+': '+fmtTxt+(fmtSel.value==='team'&&v('b_size')?'\n'+t('m_size')+': '+v('b_size'):'')+'\n'+t('m_task')+': '+v('b_task');
   document.getElementById('outText').value=msg;
+  try{var qs=new URLSearchParams(location.search),lp={name:v('b_name'),phone:v('b_contact'),format:fmtSel.value,teamSize:v('b_size'),task:v('b_task'),channel:via,lang:lang,page:location.href,referrer:document.referrer,website:(document.getElementById('b_web')||{}).value||''};
+    ['utm_source','utm_medium','utm_campaign','utm_content','fbclid'].forEach(function(k){if(qs.get(k))lp[k]=qs.get(k);});
+    fetch('https://training-crm-orcin.vercel.app/api/lead',{method:'POST',mode:'cors',keepalive:true,headers:{'content-type':'text/plain'},body:JSON.stringify(lp)}).catch(function(){});}catch(_){}
   var url=via==='mail'?'mailto:worktaronbadalyan@gmail.com?subject='+encodeURIComponent(t('m_title')+' · '+v('b_name'))+'&body='+encodeURIComponent(msg):via==='wa'?'https://wa.me/37443153000?text='+encodeURIComponent(msg):'https://t.me/taronbadalyan';
   if(via==='tg'&&navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(msg).catch(function(){});}
   var a=document.createElement('a');a.href=url;if(via!=='mail'){a.target='_blank';a.rel='noopener';}document.body.appendChild(a);a.click();a.remove();
