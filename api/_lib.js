@@ -73,13 +73,28 @@ function passwordOk(p) {
 }
 
 /* ---------- Telegram (optional: TG_BOT_TOKEN + TG_CHAT_ID) ---------- */
-async function telegram(text) {
-  if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return false;
+/* chat id: env TG_CHAT_ID, or the one saved by /api/tg (config/telegram.json in the store) */
+async function readConfig(name) {
   try {
-    const r = await fetch('https://api.telegram.org/bot' + env.TG_BOT_TOKEN + '/sendMessage', {
+    const r = await get('config/' + name + '.json', { access: 'private', useCache: false });
+    if (!r || r.statusCode !== 200) return null;
+    return JSON.parse(await new Response(r.stream).text());
+  } catch (e) { return null; }
+}
+async function writeConfig(name, obj) {
+  await put('config/' + name + '.json', JSON.stringify(obj), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+}
+const tgToken = () => (env.TG_BOT_TOKEN || '').trim();
+async function tgChat() { if (env.TG_CHAT_ID) return env.TG_CHAT_ID.trim(); const c = await readConfig('telegram'); return c && c.chatId; }
+async function telegram(text) {
+  const chat = tgToken() && await tgChat();
+  if (!chat) return false;
+  try {
+    const r = await fetch('https://api.telegram.org/bot' + tgToken() + '/sendMessage', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: chat, text: String(text).slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }),
     });
+    if (!r.ok) console.error('[tg]', r.status, await r.text());
     return r.ok;
   } catch (e) { console.error('[tg]', e); return false; }
 }
@@ -119,4 +134,4 @@ function blank(by) {
 }
 
 module.exports = { env, send, readBody, iso, today, newId, digits, clip, readLead, writeLead, listLeads, deleteLead,
-  makeToken, authed, passwordOk, telegram, esc, STAGES, FORMATS, PRODUCTS, SOURCES, normalize, blank };
+  makeToken, authed, passwordOk, telegram, tgToken, tgChat, readConfig, writeConfig, esc, STAGES, FORMATS, PRODUCTS, SOURCES, normalize, blank };

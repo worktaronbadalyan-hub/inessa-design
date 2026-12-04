@@ -54,11 +54,13 @@ module.exports = async (req, res) => {
       lead.chat = [{ id: L.newId(), at: L.iso(), kind: 'agent', mode: 'first', s }];
       lead.draft = s.reply;
     } catch (e) { console.error('[lead draft]', e.message); }
-    await L.writeLead(lead);
+    lead.notified = false;
+    await L.writeLead(lead);                      // saved first: the lead is never lost, even if the alert fails
     const fmt = { solo: 'Անհատական 1:1', team: 'Թիմային', unsure: 'Դեռ չգիտի' }[lead.format];
-    await L.telegram('🆕 <b>Նոր հայտ AI թրեյնինգի</b>\n' + L.esc(lead.name) + ' · ' + L.esc(lead.phone) + '\nՁևաչափ՝ ' + fmt
+    const sent = await L.telegram('🆕 <b>Նոր հայտ AI թրեյնինգի</b>\n' + L.esc(lead.name) + ' · ' + L.esc(lead.phone) + '\nՁևաչափ՝ ' + fmt
       + (lead.teamSize ? ' (' + L.esc(lead.teamSize) + ')' : '') + '\n' + L.esc(L.clip(lead.task, 500))
       + (lead.draft ? '\n\n✍️ <b>Առաջին նամակը պատրաստ է</b> (CRM-ում՝ «Պատճենել»)։\n\n' + L.esc(lead.draft) : ''));
+    if (sent) { lead.notified = true; await L.writeLead(lead); }
     return L.send(res, 200, { ok: true, id: lead.id }, cors);
   } catch (e) {
     console.error('[lead]', e);

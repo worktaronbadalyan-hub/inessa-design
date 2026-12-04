@@ -76,17 +76,18 @@
   /* ---------- shell ---------- */
   function load() {
     $app.innerHTML = '<div class="boot">Բեռնվում է…</div>';
-    api('GET', '/api/leads').then(function (j) { state.leads = j.leads; state.today = j.today; render(); }).catch(function (e) { if (e.message !== 'login') $app.innerHTML = '<div class="boot">Չհաջողվեց բեռնել՝ ' + esc(e.message) + '</div>'; });
+    api('GET', '/api/leads').then(function (j) { state.leads = j.leads; state.today = j.today; render(); checkTg(); }).catch(function (e) { if (e.message !== 'login') $app.innerHTML = '<div class="boot">Չհաջողվեց բեռնել՝ ' + esc(e.message) + '</div>'; });
   }
   function render() {
     var due = state.leads.filter(function (l) { return overdue(l) || dueToday(l) || (l.stage === 'new'); }).length;
     $app.innerHTML = '<header class="top"><div class="logo"><i></i><div>AI Training · CRM<small>' + state.leads.length + ' լիդ' + (due ? ' · <span style="color:var(--amber)">' + due + ' գործ այսօր</span>' : '') + '</small></div></div>'
       + '<div class="tabs" role="tablist">' + [['board', 'Կանբան'], ['list', 'Ցուցակ'], ['dash', 'Վահանակ']].map(function (t) { return '<button class="tab' + (state.view === t[0] ? ' on' : '') + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="sp"></div><input class="inp search" id="q" placeholder="Որոնում՝ անուն, հեռախոս…" value="' + esc(state.q) + '">'
+      + '<div class="sp"></div>' + tgChip() + '<input class="inp search" id="q" placeholder="Որոնում՝ անուն, հեռախոս…" value="' + esc(state.q) + '">'
       + '<button class="btn pri" id="add">+ Նոր լիդ</button><button class="btn ghost sm hide-m" id="out" title="Ելք">Ելք</button></header><main id="view"></main>';
     $app.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { state.view = b.dataset.v; localStorage.setItem('tc_view', state.view); render(); }; });
     var q = document.getElementById('q'); q.oninput = function () { state.q = q.value; renderView(); };
     document.getElementById('add').onclick = function () { openDrawer(null); };
+    var tc = document.getElementById('tgc'); if (tc) tc.onclick = openTg;
     document.getElementById('out').onclick = function () { token = ''; localStorage.removeItem('tc_token'); renderLogin(); };
     renderView();
     if (state.open) { var l = find(state.open); if (l) openDrawer(l, true); }
@@ -268,6 +269,35 @@
       if (!confirm('Ջնջե՞լ նշումը։')) return;
       api('PATCH', '/api/leads?id=' + l.id, { delNote: b.dataset.n }).then(function (j) { upsert(j.lead); openDrawer(j.lead, true); }).catch(function (e) { toast(e.message); });
     }; });
+  }
+
+  /* ---------- Telegram alerts ---------- */
+  var tgState = null;
+  function tgChip() {
+    if (!tgState) return '';
+    return tgState.chat ? '<button class="btn sm ghost" id="tgc" title="Ծանուցումներ Telegram-ում">🔔 Telegram</button>'
+      : '<button class="btn sm danger" id="tgc">⚠ Ծանուցումներն անջատված են</button>';
+  }
+  function checkTg() {
+    api('GET', '/api/tg').then(function (j) {
+      var was = JSON.stringify(tgState); tgState = j; if (JSON.stringify(tgState) !== was && document.getElementById('view')) render();
+      if (j.chat) api('POST', '/api/tg', { flush: 1 }).then(function (f) { if (f.sent) toast('Ուշացած ծանուցումներ ուղարկվեցին՝ ' + f.sent); }).catch(function () {});
+    }).catch(function () {});
+  }
+  function openTg() {
+    var root = document.getElementById('drawer-root'), on = tgState && tgState.chat, hasTok = tgState && tgState.token;
+    root.innerHTML = '<div class="scrim"></div><aside class="drawer" role="dialog"><div class="dh"><div style="flex:1"><h2>Ծանուցումներ Telegram-ում</h2><div class="sub">Ամեն նոր հայտ՝ վայրկյանների ընթացքում, և ամեն առավոտ 09:00-ին՝ օրվա անելիքները</div></div><button class="btn ghost sm" id="dx">✕</button></div><div class="db">'
+      + (on ? '<div class="note">✅ Միացված է։ Եթե որևէ ծանուցում չհասնի, CRM-ը կուղարկի այն կրկին՝ հաջորդ բացելիս կամ առավոտյան։</div><button class="btn" id="tgtest">Կրկին միացնել / թեստ</button>'
+        : '<div class="note">' + (hasTok ? '1. Բոտը արդեն ավելացված է։ Բացեք այն Telegram-ում և սեղմեք <b>Start</b>։<br>2. Սեղմեք «Միացնել» ներքևում։'
+          : '1. Telegram-ում բացեք <b>@BotFather</b> → /newbot → անուն, օր.՝ AI Training Leads։<br>2. Պատճենեք տոկենը, որ կտա BotFather-ը։<br>3. Vercel → <b>training-crm</b> → Settings → Environment Variables → <b>TG_BOT_TOKEN</b> = տոկենը → Save, հետո Deployments → Redeploy։<br>4. Բացեք Ձեր նոր բոտը և սեղմեք <b>Start</b>։<br>5. Վերադարձեք այստեղ և սեղմեք «Միացնել»։') + '</div>'
+          + '<button class="btn pri" id="tgtest">Միացնել</button>')
+      + '<div class="err" id="tgerr"></div></div></aside>';
+    root.querySelector('.scrim').onclick = closeDrawer; root.querySelector('#dx').onclick = closeDrawer;
+    root.querySelector('#tgtest').onclick = function () {
+      var b = this; b.disabled = true; root.querySelector('#tgerr').textContent = '';
+      api('POST', '/api/tg', { connect: 1 }).then(function (j) { toast('Միացված է՝ @' + j.bot); tgState = { token: true, chat: true }; closeDrawer(); render(); })
+        .catch(function (e) { b.disabled = false; root.querySelector('#tgerr').textContent = e.message; });
+    };
   }
 
   /* ---------- sales agent ---------- */

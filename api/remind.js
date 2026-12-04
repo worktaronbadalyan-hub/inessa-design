@@ -4,6 +4,7 @@ const L = require('./_lib');
 module.exports = async (req, res) => {
   const cron = L.env.CRON_SECRET && req.headers.authorization === 'Bearer ' + L.env.CRON_SECRET;
   if (!cron && !L.authed(req)) return L.send(res, 401, { ok: false });
+  if (cron) { try { await require('./tg').flush(); } catch (e) { console.error('[remind flush]', e); } }
   const leads = (await L.listLeads()).filter((l) => !['won', 'lost'].includes(l.stage));
   const t = L.today();
   const due = leads.filter((l) => l.nextDate && l.nextDate <= t).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
